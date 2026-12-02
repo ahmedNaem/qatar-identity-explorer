@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Backdrop, Badge, Boy, Burst, QatarFlag } from './components/art'
 import { Modal, SCHOOL, TopBar } from './components/ui'
 import { VideoClip, hasClip } from './components/VideoClip'
-import { sfx } from './lib/audio'
+import { sfx, setTrack } from './lib/audio'
 import { useGame } from './lib/store'
 import {
   EXTRA_CLASS_QUESTIONS, STAGES, STAGE1_QUESTIONS, STAGE2_QUESTIONS, STAGE3_QUESTIONS, STAGE5_QUESTIONS, TREASURES, type Question,
@@ -121,6 +121,7 @@ export function WorldMap({ onPlay, onHome, onFinale }: { onPlay: (id: number) =>
 export function Finale({ onBack }: { onBack: () => void }) {
   const { total, badges } = useGame()
   const [clip, setClip] = useState(() => hasClip('finale'))
+  useEffect(() => { setTrack('finale'); return () => setTrack(null) }, [])
   return (
     <div className="relative min-h-dvh overflow-hidden">
       <AnimatePresence>{clip && <VideoClip clip="finale" onDone={() => setClip(false)} />}</AnimatePresence>

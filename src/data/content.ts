@@ -135,3 +135,14 @@ export const VIDEO_CLIPS: Record<string, { file: string; poster?: string; enable
   intro5: { file: 'video/intro5.mp4', poster: 'img/poster_intro5.webp', enabled: true },
   finale: { file: 'video/finale.mp4', poster: 'img/poster_finale.webp', enabled: true },
 }
+
+/* ───────── موسيقى الخلفية لكل مرحلة (اختيارية) ─────────
+   ضع ملفات MP3 في public/audio/ ثم فعّل enabled. إن غاب الملف تُستخدم الموسيقى المولّدة. */
+export const MUSIC_TRACKS: Record<string, { file: string; enabled: boolean }> = {
+  stage1: { file: 'audio/stage1.mp3', enabled: false },
+  stage2: { file: 'audio/stage2.mp3', enabled: false },
+  stage3: { file: 'audio/stage3.mp3', enabled: false },
+  stage4: { file: 'audio/stage4.mp3', enabled: false },
+  stage5: { file: 'audio/stage5.mp3', enabled: false },
+  finale: { file: 'audio/finale.mp3', enabled: false },
+}

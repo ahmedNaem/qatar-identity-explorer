@@ -67,12 +67,41 @@ function schedule() {
     nextTime += beat; step++
   }
 }
-export function setMusic(on: boolean) {
-  musicOn = on
-  if (timer) { clearInterval(timer); timer = null }
-  if (on && ac()) {
-    nextTime = ctx!.currentTime + 0.1; step = 0
-    timer = window.setInterval(schedule, 200); schedule()
-  }
+/* ملفات موسيقى لكل مرحلة (اختيارية). إن غاب الملف أو فشل تحميله نعود للموسيقى المولّدة. */
+import { MUSIC_TRACKS } from '../data/content'
+let track: string | null = null
+let el: HTMLAudioElement | null = null
+const failed = new Set<string>()
+const fade = (a: HTMLAudioElement, to: number, ms: number, done?: () => void) => {
+  const from = a.volume, t0 = performance.now()
+  const id = window.setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms)
+    a.volume = Math.max(0, Math.min(1, from + (to - from) * k))
+    if (k >= 1) { clearInterval(id); done?.() }
+  }, 50)
 }
+function stopSynth() { if (timer) { clearInterval(timer); timer = null } }
+function stopFile() {
+  const old = el; el = null
+  if (old) fade(old, 0, 700, () => { old.pause(); old.src = '' })
+}
+function startSynth() {
+  if (ac()) { nextTime = ctx!.currentTime + 0.1; step = 0; timer = window.setInterval(schedule, 200); schedule() }
+}
+function applyMusic() {
+  stopSynth(); stopFile()
+  if (!musicOn) return
+  const t = track ? MUSIC_TRACKS[track] : undefined
+  if (t?.enabled && !failed.has(track!)) {
+    const name = track!
+    const a = new Audio(t.file); a.loop = true; a.volume = 0
+    a.addEventListener('error', () => { failed.add(name); if (el === a) { el = null; applyMusic() } })
+    el = a
+    a.play().then(() => fade(a, 0.35, 900)).catch(() => { failed.add(name); if (el === a) { el = null; applyMusic() } })
+    return
+  }
+  startSynth()
+}
+export function setMusic(on: boolean) { musicOn = on; applyMusic() }
+export function setTrack(name: string | null) { if (track === name) return; track = name; if (musicOn) applyMusic() }
 export function setSfx(on: boolean) { sfxOn = on }

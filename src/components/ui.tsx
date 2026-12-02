@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { sfx } from '../lib/audio'
+import { sfx, setTrack } from '../lib/audio'
 import { useGame } from '../lib/store'
 import { VideoClip, hasClip } from './VideoClip'
 import { Backdrop, Badge, Boy, Burst, Icon, type BackdropKind, type Mood } from './art'
@@ -30,6 +30,7 @@ export function StageRunner({ id, backdrop, steps, onExit, onNext }: {
   const [mood, setMood] = useState<Mood>('happy')
   const [done, setDone] = useState(false)
   const [intro, setIntro] = useState(() => hasClip('intro' + id))
+  useEffect(() => { setTrack('stage' + id); return () => setTrack(null) }, [id])
   const st = STAGES[id - 1]
   const ctx: StageCtx = {
     award: n => setPoints(p => p + n),
