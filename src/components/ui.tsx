@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { sfx, setTrack } from '../lib/audio'
 import { useGame } from '../lib/store'
@@ -203,7 +203,27 @@ export function Modal({ children, onClose }: { children: ReactNode; onClose?: ()
 }
 
 /* ───────── الاكتشاف ───────── */
-export interface Spot { id: string; title: string; icon: string; text: string; x?: number; y?: number; size?: number }
+const Model3D = lazy(() => import('./Model3D'))
+const webglOk = (() => { let v: boolean | null = null; return () => { if (v === null) { try { const c = document.createElement('canvas'); v = !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { v = false } } return v } })()
+class Safe extends Component<{ fallback: ReactNode; children: ReactNode }, { bad: boolean }> {
+  state = { bad: false }
+  static getDerivedStateFromError() { return { bad: true } }
+  render() { return this.state.bad ? this.props.fallback : this.props.children }
+}
+/* عارض 3D مع بديل تلقائي (الأيقونة) عند عدم دعم WebGL أو فشل التحميل */
+function Viewer3D({ model, icon }: { model?: string; icon: string }) {
+  const fb = <div className="bob mx-auto w-fit"><Pic icon={icon} size={130} /></div>
+  if (!model || !webglOk()) return fb
+  return (
+    <Safe fallback={fb}>
+      <div className="relative mx-auto h-56 w-full max-w-sm overflow-hidden rounded-2xl bg-gradient-to-b from-amber-50 to-amber-200 sm:h-64">
+        <Suspense fallback={<div className="flex h-full items-center justify-center text-5xl">⏳</div>}><Model3D url={model} /></Suspense>
+        <span className="pointer-events-none absolute bottom-1 left-0 right-0 text-center text-sm font-black text-maroon/80">👆 اسحب لتدوير المجسّم</span>
+      </div>
+    </Safe>
+  )
+}
+export interface Spot { id: string; title: string; icon: string; text: string; x?: number; y?: number; size?: number; model?: string }
 export function Discover({ spots, scene, prompt, onDone, withQuiz, needQuiz }: {
   spots: Spot[]; scene?: ReactNode; prompt: string; onDone: () => void
   withQuiz?: Record<string, Question>; needQuiz?: boolean
@@ -264,7 +284,7 @@ export function Discover({ spots, scene, prompt, onDone, withQuiz, needQuiz }: {
         {open && (
           <Modal onClose={() => !needQuiz || seen.includes(open.id) ? close(!needQuiz) : undefined}>
             {!asking ? (<>
-              <div className="bob mx-auto w-fit"><Pic icon={open.icon} size={130} /></div>
+              <Viewer3D model={open.model} icon={open.icon} />
               <h3 className="my-2 text-3xl font-black text-maroon">{open.title}</h3>
               <p className="mb-4 text-xl font-bold leading-loose text-slate-700 sm:text-2xl">{open.text}</p>
               {q ? <button className="btn3d gold px-8 py-3 text-xl" onClick={() => { sfx.click(); setAsking(true) }}>جاهز للسؤال ❓</button>

@@ -146,3 +146,9 @@ export const MUSIC_TRACKS: Record<string, { file: string; enabled: boolean }> = 
   stage5: { file: 'audio/stage5.mp3', enabled: false },
   finale: { file: 'audio/finale.mp3', enabled: false },
 }
+
+/* مجسمات ثلاثية الأبعاد لكنوز المتحف (ملفات GLB داخل public/models/). احذف السطر لإلغاء المجسم. */
+export const TREASURE_MODELS: Record<string, string> = {
+  falcon: 'models/falcon.glb', dallah: 'models/dallah.glb', finjan: 'models/finjan.glb', sadu: 'models/sadu.glb',
+  majlis: 'models/majlis.glb', thobe: 'models/thobe.glb', ship: 'models/dhow.glb', pearl: 'models/pearl.glb',
+}

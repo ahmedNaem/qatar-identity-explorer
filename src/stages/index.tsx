@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   FINAL_CHOICES, FINAL_QUESTION, FUTURE_CARDS, HERO_CARDS, MAP_SPOTS, STAGE1_QUESTIONS, STAGE2_QUESTIONS,
-  STAGE3_QUESTIONS, STAGE5_QUESTIONS, TIMELINE, TREASURES, VILLAGE_SPOTS, POINTS_CORRECT,
+  STAGE3_QUESTIONS, STAGE5_QUESTIONS, TIMELINE, TREASURES, TREASURE_MODELS, VILLAGE_SPOTS, POINTS_CORRECT,
 } from '../data/content'
 import { Backdrop, Burst, FlagVariant, type FlagKind } from '../components/art'
 import { DragBoard, Discover, Guide, QuizSeries, StageRunner, useStage, type Step } from '../components/ui'
@@ -139,7 +139,7 @@ export const stage4 = (): Step[] => [
   {
     key: 'museum', render: next => (
       <Discover needQuiz prompt="مرحباً في متحف التراث! اضغط على كل كنز، اقرأ عنه، ثم أجب عن سؤاله 🏺" onDone={next}
-        spots={TREASURES.map(t => ({ id: t.id, title: t.title, icon: t.icon, text: t.text }))}
+        spots={TREASURES.map(t => ({ id: t.id, title: t.title, icon: t.icon, text: t.text, model: TREASURE_MODELS[t.id] }))}
         withQuiz={Object.fromEntries(TREASURES.map(t => [t.id, t.question]))} />
     ),
   },
